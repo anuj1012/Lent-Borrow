@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Tracker - Track Your Lending & Borrowing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            scroll-behavior: smooth;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 25%, #2d1b4e 50%, #1a1f3a 75%, #0a0e27 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        .glass-strong {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+        
+        .lent-card {
+            background: linear-gradient(135deg, rgba(144, 238, 144, 0.25) 0%, rgba(152, 251, 152, 0.25) 100%);
+            border: 1px solid rgba(144, 238, 144, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(144, 238, 144, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .borrowed-card {
+            background: linear-gradient(135deg, rgba(255, 182, 193, 0.25) 0%, rgba(255, 160, 160, 0.25) 100%);
+            border: 1px solid rgba(255, 182, 193, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(255, 182, 193, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .btn-glow {
+            background: linear-gradient(135deg, #00d4ff 0%, #a855f7 50%, #ec4899 100%);
+            background-size: 200% 200%;
+            animation: gradientMove 3s ease infinite;
+            border: none;
+            color: #ffffff;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 16px;
+            padding: 14px 28px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-glow:hover::before {
+            left: 100%;
+        }
+        
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .btn-glow:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.4), 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+        
+        .btn-glow:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .custom-file-label {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 15px;
+            padding: 12px 20px;
+            border-radius: 10px;
+        }
+        
+        .custom-file-label:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Text colors */
+        .text-white {
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Filter button active state */
+        .filter-active {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.3) 0%, rgba(168, 85, 247, 0.3) 100%);
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+            transform: scale(1.05);
+        }
+        
+        /* Filter buttons - solid background, no glow */
+        .filter-btn {
+            background: rgba(26, 31, 58, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+        
+        .filter-btn:hover {
+            background: rgba(26, 31, 58, 1);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .filter-btn.filter-active {
+            background: rgba(26, 31, 58, 1);
+            border-color: rgba(0, 212, 255, 0.6);
+            box-shadow: none;
+            transform: none;
+        }
+        
+        .filter-btn.filter-active:hover {
+            transform: translateY(-1px);
+        }
+        
+        /* Enhanced input focus */
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: rgba(0, 212, 255, 0.6);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2), 0 0 30px rgba(0, 212, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.02);
+        }
+        
+        /* Link hover effects */
+        a {
+            transition: all 0.3s ease;
+        }
+        
+        a:hover {
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        
+        /* Icon hover effects */
+        .fa-wallet:hover, .fa-github:hover, .fa-linkedin:hover, .fa-twitter:hover {
+            transform: scale(1.2) rotate(10deg);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #00d4ff;
+            filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.8));
+        }
+        
+        /* Radio button styling */
+        input[type="radio"] {
+            accent-color: #00d4ff;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #00d4ff 0%, #a855f7 100%);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #00f5ff 0%, #c084fc 100%);
+        }
+        
+        /* Enhanced placeholder */
+        ::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Navbar enhancement */
+        nav.glass {
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Input and select styling */
+        input, select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 15px;
+            padding: 14px 18px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        input::placeholder, select::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Button base styling */
+        button {
+            font-size: 15px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+        }
+        
+        /* Card styling */
+        .rounded-2xl {
+            border-radius: 16px;
+        }
+        
+        /* Medium sizing for interactive elements */
+        .glass, .glass-strong {
+            padding: 24px;
+        }
+        
+        /* Select dropdown styling */
+        select {
+            background-color: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+        
+        select option {
+            background: #1a1f3a;
+            color: #ffffff;
+            padding: 10px;
+        }
+        
+        /* Override Tailwind color classes for JS-generated content */
+        .text-emerald-400 {
+            color: #00d4ff !important;
+        }
+        
+        .text-orange-400 {
+            color: #ec4899 !important;
+        }
+        
+        .text-purple-300 {
+            color: #a855f7 !important;
+        }
+        
+        /* Ensure all text in cards is readable */
+        .lent-card .text-white,
+        .borrowed-card .text-white {
+            color: #ffffff !important;
+        }
+        
+        /* Interactive card hover effects */
+        .lent-card:hover, .borrowed-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Glowing text effect */
+        h1, h2, h3 {
+            background: linear-gradient(135deg, #ffffff 0%, #00d4ff 50%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Smooth transitions for all interactive elements */
+        * {
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Impressive Loader Styles */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .loader-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .loader-container {
+            text-align: center;
+        }
+        
+        .loader-spinner {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        
+        .loader-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loader-ring:nth-child(2) {
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            border-top-color: #a855f7;
+            animation: spin 1.5s linear infinite reverse;
+        }
+        
+        .loader-ring:nth-child(3) {
+            width: 40%;
+            height: 40%;
+            top: 30%;
+            left: 30%;
+            border-top-color: #ec4899;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loader-text {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #00d4ff 0%, #a855f7 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse-text 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-text {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        
+        .loader-dots {
+            display: inline-block;
+            margin-left: 5px;
+        }
+        
+        .loader-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00d4ff;
+            margin: 0 3px;
+            animation: bounce 1.4s ease-in-out infinite both;
+        }
+        
+        .loader-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        
+        .loader-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+            background: #a855f7;
+        }
+        
+        .loader-dots span:nth-child(3) {
+            background: #ec4899;
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* Button loading state */
+        .btn-loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        /* Skeleton loader for transactions */
+        .skeleton-loader {
+            background: linear-gradient(90deg, 
+                rgba(255, 255, 255, 0.05) 0%, 
+                rgba(255, 255, 255, 0.1) 50%, 
+                rgba(255, 255, 255, 0.05) 100%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s ease-in-out infinite;
+            border-radius: 16px;
+            height: 150px;
+            margin-bottom: 16px;
+        }
+        
+        @keyframes skeleton-loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* ============================================ */
+        /* IMPRESSIVE TOAST NOTIFICATION SYSTEM */
+        /* ============================================ */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+        
+        .toast {
+            min-width: 350px;
+            max-width: 500px;
+            padding: 20px 24px;
+            border-radius: 16px;
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            pointer-events: auto;
+            transform: translateX(400px);
+            opacity: 0;
+            animation: toastSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .toast::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #00d4ff 0%, #a855f7 50%, #ec4899 100%);
+        }
+        
+        .toast.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.15) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+        
+        .toast.success::before {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .toast.error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.15) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+        
+        .toast.error::before {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .toast.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.15) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+        
+        .toast.warning::before {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .toast.info {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.15) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+        
+        .toast.info::before {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        
+        .toast-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+            animation: iconPulse 2s ease-in-out infinite;
+        }
+        
+        .toast.success .toast-icon {
+            color: #10b981;
+            filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.6));
+        }
+        
+        .toast.error .toast-icon {
+            color: #ef4444;
+            filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.6));
+        }
+        
+        .toast.warning .toast-icon {
+            color: #f59e0b;
+            filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.6));
+        }
+        
+        .toast.info .toast-icon {
+            color: #3b82f6;
+            filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.6));
+        }
+        
+        .toast-content {
+            flex: 1;
+        }
+        
+        .toast-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: #ffffff;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .toast-message {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.5;
+        }
+        
+        .toast-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: rgba(255, 255, 255, 0.8);
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .toast-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            transform: rotate(90deg);
+        }
+        
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes toastSlideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes iconPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        
+        .toast.exiting {
+            animation: toastSlideOut 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        /* ============================================ */
+        /* IMPRESSIVE CONFIRMATION DIALOG */
+        /* ============================================ */
+        .confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 39, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .confirm-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .confirm-dialog {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 450px;
+            width: 90%;
+            transform: scale(0.9) translateY(20px);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+        }
+        
+        .confirm-overlay.active .confirm-dialog {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        
+        .confirm-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.15) 100%);
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: confirmPulse 2s ease-in-out infinite;
+        }
+        
+        .confirm-icon i {
+            font-size: 32px;
+            color: #ef4444;
+            filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.6));
+        }
+        
+        @keyframes confirmPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+        }
+        
+        .confirm-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, #00d4ff 50%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .confirm-message {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+        
+        .confirm-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        .confirm-btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            min-width: 120px;
+        }
+        
+        .confirm-btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .confirm-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .confirm-btn-confirm {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+        
+        .confirm-btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+        }
+        
+        .confirm-btn-confirm:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    
+    <!-- Confirmation Dialog -->
+    <div id="confirmOverlay" class="confirm-overlay">
+        <div class="confirm-dialog">
+            <div class="confirm-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="confirm-title" id="confirmTitle">Confirm Action</h3>
+            <p class="confirm-message" id="confirmMessage"></p>
+            <div class="confirm-buttons">
+                <button class="confirm-btn confirm-btn-cancel" id="confirmCancel">Cancel</button>
+                <button class="confirm-btn confirm-btn-confirm" id="confirmOk">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Global Loader Overlay -->
+    <div id="globalLoader" class="loader-overlay">
+        <div class="loader-container">
+            <div class="loader-spinner">
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+            </div>
+            <div class="loader-text">
+                Loading<span class="loader-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </div>
+        </div>
+    </div>
+    <!-- Navigation Bar -->
+    <nav class="glass sticky top-0 z-50 w-full">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-wallet text-white text-2xl animate-float"></i>
+                    <h1 class="text-white text-xl font-bold">Money Tracker</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="connectionStatus" class="hidden flex items-center space-x-2 px-3 py-1 rounded-lg glass text-sm">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                        <span class="text-white text-xs">Checking connection...</span>
+                    </div>
+                    <span id="userInfo" class="text-white hidden md:block"></span>
+                    <button id="logoutBtn" class="glass-strong px-4 py-2 rounded-lg text-white btn-glow hidden transition-all duration-300">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Auth Section (Login/Register) -->
+        <div id="authSection" class="max-w-md mx-auto mt-8">
+            <div class="glass-strong rounded-2xl p-8 animate-slide-up">
+                <h2 class="text-white text-3xl font-bold text-center mb-6">
+                    <i class="fas fa-wallet mr-2"></i>Welcome
+                </h2>
+                
+                <!-- Login Form -->
+                <div id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="text-white text-sm font-medium mb-2 block">
+                            <i class="fas fa-user mr-2"></i>Username
+                        </label>
+                        <input type="text" id="loginUsername" 
+                               class="w-full px-4 py-3 rounded-lg glass text-white placeholder-slate-400 focus:outline-none"
+                               placeholder="Enter your username">
+                    </div>
+                    <div>
+                        <label class="text-white text-sm font-medium mb-2 block">
+                            <i class="fas fa-lock mr-2"></i>Password
+                        </label>
+                        <input type="password" id="loginPassword" 
+                               class="w-full px-4 py-3 rounded-lg glass text-white placeholder-slate-400 focus:outline-none"
+                               placeholder="Enter your password">
+                    </div>
+                    <button onclick="handleLogin()" 
+                            class="w-full glass-strong py-3 rounded-lg text-white font-semibold btn-glow">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <p class="text-white text-center text-sm">
+                        Don't have an account? 
+                        <a href="#" onclick="showRegister()" class="underline hover:opacity-80 transition-colors">Register</a>
+                    </p>
+                </div>
+                
+                <!-- Register Form -->
+                <div id="registerForm" class="space-y-4 hidden">
+                    <div>
+                        <label class="text-white text-sm font-medium mb-2 block">
+                            <i class="fas fa-user mr-2"></i>Username
+                        </label>
+                        <input type="text" id="registerUsername" 
+                               class="w-full px-4 py-3 rounded-lg glass text-white placeholder-slate-400 focus:outline-none"
+                               placeholder="Choose a username">
+                    </div>
+                    <div>
+                        <label class="text-white text-sm font-medium mb-2 block">
+                            <i class="fas fa-envelope mr-2"></i>Email
+                        </label>
+                        <input type="email" id="registerEmail" 
+                               class="w-full px-4 py-3 rounded-lg glass text-white placeholder-slate-400 focus:outline-none"
+                               placeholder="Enter your email">
+                    </div>
+                    <div>
+                        <label class="text-white text-sm font-medium mb-2 block">
+                            <i class="fas fa-lock mr-2"></i>Password
+                        </label>
+                        <input type="password" id="registerPassword" 
+                               class="w-full px-4 py-3 rounded-lg glass text-white placeholder-slate-400 focus:outline-none"
+                               placeholder="Choose a password">
+                    </div>
+                    <button onclick="handleRegister()" 
+                            class="w-full glass-strong py-3 rounded-lg text-white font-semibold btn-glow">
+                        <i class="fas fa-user-plus mr-2"></i>Register
+                    </button>
+                    <p class="text-white text-center text-sm">
+                        Already have an account? 
+                        <a href="#" onclick="showLogin()" class="underline hover:opacity-80 transition-colors">Login</a>
+                    </p>
+                </div>
+                
+                <div id="authError" class="mt-4 text-sm text-center hidden font-medium" style="color: #ec4899; text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);"></div>
+            </div>
+        </div>
+
+        <!-- Home Section (Transactions) -->
+        <div id="homeSection" class="hidden">
+            <!-- Add Transaction Form -->
+            <div class="glass-strong rounded-2xl p-6 mb-8 animate-slide-up">
+                <h2 class="text-white text-2xl font-bold mb-4">
+                    <i class="fas fa-plus-circle mr-2"></i>Add Transaction
+                </h2>
+                <form id="transactionForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-white text-sm font-medium mb-2 block">
+                                <i class="fas fa-user mr-2"></i>Person Name
+                            </label>
+                            <input type="text" id="personName" required
+                                   class="w-full px-4 py-3 rounded-lg glass text-white placeholder-slate-400 focus:outline-none"
+                                   placeholder="Enter person's name">
+                        </div>
+                        <div>
+                            <label class="text-white text-sm font-medium mb-2 block">
+                                <i class="fas fa-dollar-sign mr-2"></i>Amount
+                            </label>
+                            <div class="flex space-x-2">
+                                <select id="amountSelect" 
+                                        class="w-1/3 px-4 py-3 rounded-lg glass text-white focus:outline-none">
+                                    <option value="">Custom</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                    <option value="300">300</option>
+                                    <option value="400">400</option>
+                                    <option value="500">500</option>
+                                    <option value="600">600</option>
+                                    <option value="700">700</option>
+                                    <option value="800">800</option>
+                                    <option value="900">900</option>
+                                    <option value="1000">1000</option>
+                                </select>
+                                <input type="number" id="amount" step="100" min="100" required
+                                       class="flex-1 px-4 py-3 rounded-lg glass text-white placeholder-gray-300 focus:outline-none"
+                                       placeholder="Amount (increments of 100)">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-white text-sm font-medium mb-2 block">
+                                <i class="fas fa-exchange-alt mr-2"></i>Transaction Type
+                            </label>
+                            <div class="flex space-x-4">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="radio" name="type" value="LENT" required class="w-5 h-5">
+                                    <span class="text-white font-semibold" style="color: #00d4ff; text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);">
+                                        <i class="fas fa-arrow-up mr-1"></i>Lent
+                                    </span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="radio" name="type" value="BORROWED" required class="w-5 h-5">
+                                    <span class="text-white font-semibold" style="color: #ec4899; text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);">
+                                        <i class="fas fa-arrow-down mr-1"></i>Borrowed
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-white text-sm font-medium mb-2 block">
+                                <i class="fas fa-image mr-2"></i>Image (Optional)
+                            </label>
+                            <label for="imageFile" class="custom-file-label glass px-4 py-3 rounded-lg text-white text-center block">
+                                <i class="fas fa-upload mr-2"></i>Choose Image
+                            </label>
+                            <input type="file" id="imageFile" accept="image/*">
+                            <span id="fileName" class="text-white text-sm ml-2"></span>
+                        </div>
+                    </div>
+                    <button type="submit" 
+                            class="w-full glass-strong py-3 rounded-lg text-white font-semibold btn-glow">
+                        <i class="fas fa-save mr-2"></i>Save Transaction
+                    </button>
+                </form>
+            </div>
+
+            <!-- Transactions List -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-white text-2xl font-bold">
+                        <i class="fas fa-list mr-2"></i>Your Transactions
+                    </h2>
+                    <div class="flex space-x-2">
+                        <button onclick="filterTransactions('ALL')" 
+                                class="filter-btn">
+                            All
+                        </button>
+                        <button onclick="filterTransactions('LENT')" 
+                                class="filter-btn" style="color: #00d4ff;">
+                            Lent
+                        </button>
+                        <button onclick="filterTransactions('BORROWED')" 
+                                class="filter-btn" style="color: #ec4899;">
+                            Borrowed
+                        </button>
+                    </div>
+                </div>
+                <div id="transactionsList" class="space-y-4">
+                    <!-- Transactions will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Statistics Section -->
+            <div id="statisticsSection" class="glass-strong rounded-2xl p-6 mb-8 animate-slide-up hidden">
+                <h2 class="text-white text-2xl font-bold mb-6">
+                    <i class="fas fa-chart-line mr-2"></i>Statistics
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Total Transactions -->
+                    <div class="glass rounded-2xl p-6 text-center">
+                        <div class="text-3xl font-bold text-white mb-2" id="totalTransactions">0</div>
+                        <div class="text-white text-sm opacity-80">Total Transactions</div>
+                    </div>
+                    
+                    <!-- Lent Count -->
+                    <div class="lent-card rounded-2xl p-6 text-center">
+                        <div class="text-3xl font-bold text-white mb-2" id="lentCount">0</div>
+                        <div class="text-white text-sm opacity-80">Lent</div>
+                    </div>
+                    
+                    <!-- Borrowed Count -->
+                    <div class="borrowed-card rounded-2xl p-6 text-center">
+                        <div class="text-3xl font-bold text-white mb-2" id="borrowedCount">0</div>
+                        <div class="text-white text-sm opacity-80">Borrowed</div>
+                    </div>
+                    
+                    <!-- Net Balance -->
+                    <div class="glass rounded-2xl p-6 text-center">
+                        <div class="text-3xl font-bold text-white mb-2" id="netBalance">₹0</div>
+                        <div class="text-white text-sm opacity-80">Net Balance</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                    <!-- Total Lent Amount -->
+                    <div class="lent-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-white text-sm opacity-80 mb-1">Total Lent</div>
+                                <div class="text-2xl font-bold text-white" id="lentAmount">₹0</div>
+                            </div>
+                            <i class="fas fa-arrow-up text-2xl" style="color: #90ee90;"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Total Borrowed Amount -->
+                    <div class="borrowed-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-white text-sm opacity-80 mb-1">Total Borrowed</div>
+                                <div class="text-2xl font-bold text-white" id="borrowedAmount">₹0</div>
+                            </div>
+                            <i class="fas fa-arrow-down text-2xl" style="color: #ffb6c1;"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="glass rounded-2xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-white text-sm opacity-80 mb-1">Recent (30 days)</div>
+                                <div class="text-2xl font-bold text-white" id="recentTransactions">0 transactions</div>
+                            </div>
+                            <i class="fas fa-clock text-2xl text-purple-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass mt-16">
+        <div class="container mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center md:text-left">
+                    <h3 class="text-white font-bold text-lg mb-4">
+                        <i class="fas fa-wallet mr-2 animate-float"></i>Money Tracker
+                    </h3>
+                    <p class="text-white text-sm opacity-80">
+                        Track your lending and borrowing with ease
+                    </p>
+                </div>
+                <div class="text-center">
+                    <h3 class="text-white font-bold text-lg mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" onclick="scrollToTop()" class="text-white text-sm opacity-80 hover:opacity-100 transition-all duration-200">Home</a></li>
+                        <li><a href="#" onclick="scrollToTop()" class="text-white text-sm opacity-80 hover:opacity-100 transition-all duration-200">Transactions</a></li>
+                    </ul>
+                </div>
+                <div class="text-center md:text-right">
+                    <h3 class="text-white font-bold text-lg mb-4">Connect</h3>
+                    <div class="flex justify-center md:justify-end space-x-4">
+                        <a href="#" class="text-white text-xl hover:opacity-80 transition-all duration-300">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" class="text-white text-xl hover:opacity-80 transition-all duration-300">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="text-white text-xl hover:opacity-80 transition-all duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white border-opacity-20 mt-8 pt-8 text-center">
+                <p class="text-white text-sm opacity-80">
+                    &copy; 2024 Money Tracker. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
